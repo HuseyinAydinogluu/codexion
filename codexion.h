@@ -117,4 +117,8 @@ void	sim_destroy(t_sim *sim);
 void	*coder_routine(void *arg);
 void	*monitor_routine(void *arg);
 
+/* heap_utils.c*/
+int req_is_higher(t_req a, t_req b, t_sched sched);
+void swap_req(t_req *a, t_req *b);
+
 #endif
