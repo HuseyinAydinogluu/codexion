@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   codexion.h                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: haydinog <haydinog@student.42istanbul.com.tr>  #+#  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026-12-24 12:03:56 by haydinog          #+#    #+#             */
+/*   Updated: 2026-12-24 12:03:56 by haydinog         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef CODEXION_H
 # define CODEXION_H
 
@@ -6,7 +18,6 @@
 # include <stdio.h>
 # include <stdlib.h>
 # include <string.h>
-# include <sys/time.h>
 # include <time.h>
 # include <unistd.h>
 
@@ -15,15 +26,6 @@ typedef enum e_sched
 	CODEX_FIFO,
 	CODEX_EDF
 }	t_sched;
-
-typedef enum e_state
-{
-	STATE_DONGLE,
-	STATE_COMPILE,
-	STATE_DEBUG,
-	STATE_REFACTOR,
-	STATE_BURNOUT
-}	t_state;
 
 typedef struct s_req
 {
@@ -75,11 +77,9 @@ struct s_sim
 	int				compiles_required;
 	long			dongle_cooldown;
 	t_sched			sched;
-	long			start_time;
 	int				stop;
 	pthread_mutex_t	stop_mutex;
 	pthread_mutex_t	log_mutex;
-	pthread_t		monitor;
 	t_dongle		*dongles;
 	t_coder			*coders;
 };
@@ -92,33 +92,18 @@ long	get_time_ms(void);
 void	ms_to_timespec(long target_ms, struct timespec *ts);
 void	precise_sleep(t_sim *sim, long duration_ms);
 
+/* heap_utils.c */
+int		req_is_higher(t_req a, t_req b, t_sched sched);
+void	swap_req(t_req *a, t_req *b);
+
 /* heap.c */
 int		heap_init(t_heap *h, int capacity, t_sched sched);
 void	heap_destroy(t_heap *h);
-int		heap_push(t_heap *h, t_req req);
-int		heap_pop(t_heap *h, t_req *out);
 int		heap_peek(const t_heap *h, t_req *out);
-
-/* dongle.c */
-int		dongle_acquire(t_coder *coder, t_dongle *d);
-void	dongle_release(t_sim *sim, t_dongle *d);
-void	wake_all_dongles(t_sim *sim);
-
-/* log.c */
-int		is_stopped(t_sim *sim);
-void	set_stopped(t_sim *sim);
-void	log_state(t_coder *coder, t_state state);
+int		heap_push(t_heap *h, t_req req);
 
 /* init.c */
 int		sim_init(t_sim *sim);
 void	sim_destroy(t_sim *sim);
-
-/* coder.c & monitor.c */
-void	*coder_routine(void *arg);
-void	*monitor_routine(void *arg);
-
-/* heap_utils.c*/
-int req_is_higher(t_req a, t_req b, t_sched sched);
-void swap_req(t_req *a, t_req *b);
 
 #endif
