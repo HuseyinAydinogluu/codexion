@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: haydinog <haydinog@student.42istanbul.com.tr>  #+#  +:+       +#+        */
+/*   By: haydinog <haydinog@student.42istanbul.com.tr>  #+#  +:+       +#+    */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026-12-24 12:04:13 by haydinog          #+#    #+#             */
 /*   Updated: 2026-12-24 12:04:13 by haydinog         ###   ########.fr       */
@@ -69,7 +69,7 @@ static int	init_coders(t_sim *sim)
 	i = -1;
 	while (++i < sim->num_coders)
 	{
-		next_dongle = &sim->dongles[(i + 1) % sim->num_coders]; //burada sonu başa bagliyo modulo
+		next_dongle = &sim->dongles[(i + 1) % sim->num_coders];
 		sim->coders[i].sim = sim;
 		sim->coders[i].first = &sim->dongles[i];
 		sim->coders[i].second = next_dongle;
@@ -84,51 +84,48 @@ static int	init_coders(t_sim *sim)
 	return (1);
 }
 
-
-void sim_destroy(t_sim *sim)
+void	sim_destroy(t_sim *sim)
 {
-    int i;
+	int	i;
 
-    if(sim->dongles != NULL)
-        clean_dongles(sim, sim->num_coders);
-    i = 0;
-    if (sim->coders != NULL)
-    {
-        while(i < sim->num_coders)
-        {
-            if (sim->coders[i].id > 0)
-                pthread_mutex_destroy(&sim->coders[i].state_mutex);
-            i++;
-        }
-        free(sim->coders);
-        sim->coders = NULL;
-    }
-    pthread_mutex_destroy(&sim->log_mutex);
-    pthread_mutex_destroy(&sim->stop_mutex);
+	if (sim->dongles != NULL)
+		clean_dongles(sim, sim->num_coders);
+	i = 0;
+	if (sim->coders != NULL)
+	{
+		while (i < sim->num_coders)
+		{
+			if (sim->coders[i].id > 0)
+				pthread_mutex_destroy(&sim->coders[i].state_mutex);
+			i++;
+		}
+		free(sim->coders);
+		sim->coders = NULL;
+	}
+	pthread_mutex_destroy(&sim->log_mutex);
+	pthread_mutex_destroy(&sim->stop_mutex);
 }
 
-int sim_init(t_sim *sim)
+int	sim_init(t_sim *sim)
 {
-    sim->stop = 0;
-    if (pthread_mutex_init(&sim->stop_mutex, NULL) != 0)
-        return (0);
-    if (pthread_mutex_init(&sim->log_mutex, NULL) != 0)
-    {
-        pthread_mutex_destroy(&sim->stop_mutex);
-        return (0);
-    }
-    if (init_dongles(sim) == 0)
-    {
-        pthread_mutex_destroy(&sim->log_mutex);
-        pthread_mutex_destroy(&sim->stop_mutex);
-        return (0);
-    }
-    if (init_coders(sim) == 0)
-    {
-        sim_destroy(sim);
-        return (0);
-    }
-    return (1);
+	sim->stop = 0;
+	if (pthread_mutex_init(&sim->stop_mutex, NULL) != 0)
+		return (0);
+	if (pthread_mutex_init(&sim->log_mutex, NULL) != 0)
+	{
+		pthread_mutex_destroy(&sim->stop_mutex);
+		return (0);
+	}
+	if (init_dongles(sim) == 0)
+	{
+		pthread_mutex_destroy(&sim->log_mutex);
+		pthread_mutex_destroy(&sim->stop_mutex);
+		return (0);
+	}
+	if (init_coders(sim) == 0)
+	{
+		sim_destroy(sim);
+		return (0);
+	}
+	return (1);
 }
-
-

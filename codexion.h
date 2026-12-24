@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: haydinog <haydinog@student.42istanbul.com.tr>  #+#  +:+       +#+        */
+/*   By: haydinog <haydinog@student.42istanbul.com.tr>  #+#  +:+       +#+    */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026-12-24 12:03:56 by haydinog          #+#    #+#             */
-/*   Updated: 2026-12-24 12:03:56 by haydinog         ###   ########.fr       */
+/*   Created: 2026-12-24 13:17:52 by haydinog          #+#    #+#             */
+/*   Updated: 2026-12-24 13:17:52 by haydinog         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,15 @@ typedef enum e_sched
 	CODEX_FIFO,
 	CODEX_EDF
 }	t_sched;
+
+typedef enum e_state
+{
+	STATE_DONGLE,
+	STATE_COMPILE,
+	STATE_DEBUG,
+	STATE_REFACTOR,
+	STATE_BURNOUT
+}	t_state;
 
 typedef struct s_req
 {
@@ -82,6 +91,7 @@ struct s_sim
 	pthread_mutex_t	log_mutex;
 	t_dongle		*dongles;
 	t_coder			*coders;
+	long			start_time;
 };
 
 /* parse.c */
@@ -106,4 +116,5 @@ int		heap_push(t_heap *h, t_req req);
 int		sim_init(t_sim *sim);
 void	sim_destroy(t_sim *sim);
 
+int		is_stopped(t_sim *sim);
 #endif
