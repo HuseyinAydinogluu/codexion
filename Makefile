@@ -8,7 +8,8 @@ SRCS	= main.c \
 		  heap_utils.c \
 		  heap.c \
 		  init.c \
-		  log.c
+		  log.c \
+		  dongle.c 
 
 OBJS	= $(SRCS:.c=.o)
 

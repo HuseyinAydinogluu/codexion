@@ -34,21 +34,66 @@ void    wake_all_dongles(t_sim *sim)
     }
 }
 
-static void	wait_for_dongle(t_dongle *dongle, int is_turn, long now)
+static t_req	build_req(t_coder *coder)
 {
-	struct timespec	ts;
+	t_req	req;
+	long	start;
 
+	pthread_mutex_lock(&coder->state_mutex);
+	start = coder->last_compile_start;
+	pthread_mutex_unlock(&coder->state_mutex);
+	req.coder_id = coder->id;
+	req.deadline = start + coder->sim->time_to_burnout;
+	req.seq = 0;
+	return (req);
+}
+
+static int	try_acquire_step(t_coder *coder, t_dongle *dongle)
+{
+	t_req			top;
+	struct timespec	ts;
+	long			now;
+	int				is_turn;
+
+	heap_peek(&dongle->queue, &top);
+	now = get_time_ms();
+	is_turn = (top.coder_id == coder->id);
+	if (!dongle->in_use && is_turn && now >= dongle->cooldown_until)
+	{
+		heap_pop(&dongle->queue, &top);
+		dongle->in_use = 1;
+		return (1);
+	}
 	if (!dongle->in_use && is_turn && now < dongle->cooldown_until)
 	{
-		ts = ms_to_timespec(dongle->cooldown_until);
+		ms_to_timespec(dongle->cooldown_until, &ts);
 		pthread_cond_timedwait(&dongle->cond, &dongle->mutex, &ts);
 	}
 	else
 		pthread_cond_wait(&dongle->cond, &dongle->mutex);
+	return (0);
 }
 
-
-int dongle_acquire(t_coder *coder, t_dongle *dongle)
+int	dongle_acquire(t_coder *coder, t_dongle *dongle)
 {
-    
+	t_req	req;
+
+	req = build_req(coder);
+	pthread_mutex_lock(&dongle->mutex);
+	req.seq = dongle->next_seq++;
+	if (!heap_push(&dongle->queue, req))
+	{
+		pthread_mutex_unlock(&dongle->mutex);
+		return (0);
+	}
+	while (!is_stopped(coder->sim))
+	{
+		if (try_acquire_step(coder, dongle))
+		{
+			pthread_mutex_unlock(&dongle->mutex);
+			return (1);
+		}
+	}
+	pthread_mutex_unlock(&dongle->mutex);
+	return (0);
 }
