@@ -87,6 +87,7 @@ struct s_sim
 	long			dongle_cooldown;
 	t_sched			sched;
 	int				stop;
+	pthread_t	monitor;
 	pthread_mutex_t	stop_mutex;
 	pthread_mutex_t	log_mutex;
 	t_dongle		*dongles;
@@ -129,4 +130,11 @@ void	sim_destroy(t_sim *sim);
 int		is_stopped(t_sim *sim);
 void	set_stopped(t_sim *sim);
 void	log_state(t_coder *coder, t_state state);
+
+/* coder.c */
+void	*coder_routine(void *arg);
+
+/* monitoring.c */
+void	*monitor_routine(void *arg);
+
 #endif

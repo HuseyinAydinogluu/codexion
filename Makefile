@@ -9,7 +9,9 @@ SRCS	= main.c \
 		  heap.c \
 		  init.c \
 		  log.c \
-		  dongle.c 
+		  dongle.c \
+		  monitoring.c \
+		  coder.c
 
 OBJS	= $(SRCS:.c=.o)
 
