@@ -12,7 +12,6 @@
 
 #include "codexion.h"
 
-
 static int	check_one_coder(t_sim *sim, t_coder *coder, int *all_done)
 {
 	long	last;

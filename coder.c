@@ -54,6 +54,8 @@ void	*coder_routine(void *arg)
 		if_single_coder(coder);
 		return (NULL);
 	}
+	if (coder->id % 2 == 0)
+		usleep(1000);
 	while (!is_stopped(coder->sim))
 	{
 		if (!do_compile(coder))
