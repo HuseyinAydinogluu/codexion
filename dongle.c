@@ -20,18 +20,19 @@ void	dongle_release(t_sim *sim, t_dongle *dongle)
 	pthread_cond_broadcast(&dongle->cond);
 	pthread_mutex_unlock(&dongle->mutex);
 }
-void    wake_all_dongles(t_sim *sim)
-{
-    int i;
 
-    i = 0;
-    while (i < sim->num_coders)
-    {
-        pthread_mutex_lock(&sim->dongles[i].mutex);
-        pthread_cond_broadcast(&sim->dongles[i].cond);
-        pthread_mutex_unlock(&sim->dongles[i].mutex);
-        i++;
-    }
+void	wake_all_dongles(t_sim *sim)
+{
+	int	i;
+
+	i = 0;
+	while (i < sim->num_coders)
+	{
+		pthread_mutex_lock(&sim->dongles[i].mutex);
+		pthread_cond_broadcast(&sim->dongles[i].cond);
+		pthread_mutex_unlock(&sim->dongles[i].mutex);
+		i++;
+	}
 }
 
 static t_req	build_req(t_coder *coder)
