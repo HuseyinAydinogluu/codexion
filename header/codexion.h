@@ -95,46 +95,36 @@ struct s_sim
 	long			start_time;
 };
 
-/* main.c */
 int		main(int ac, char **av);
 
-/* parser.c */
 int		parse_args(t_sim *sim, int ac, char **av);
 
-/* time.c */
 long	get_time_ms(void);
 void	ms_to_timespec(long target_ms, struct timespec *ts);
 void	precise_sleep(t_sim *sim, long duration_ms);
 
-/* dongle.c */
 int		dongle_acquire(t_coder *coder, t_dongle *dongle);
 void	dongle_release(t_sim *sim, t_dongle *dongle);
 void	wake_all_dongles(t_sim *sim);
 
-/* heap_utils.c */
 int		req_is_higher(t_req a, t_req b, t_sched sched);
 void	swap_req(t_req *a, t_req *b);
 
-/* heap.c */
 int		heap_init(t_heap *h, int capacity, t_sched sched);
 void	heap_destroy(t_heap *h);
 int		heap_peek(const t_heap *h, t_req *out);
 int		heap_push(t_heap *h, t_req req);
 int		heap_pop(t_heap *h, t_req *out);
 
-/* init.c */
 int		sim_init(t_sim *sim);
 void	sim_destroy(t_sim *sim);
 
-/* log.c */
 int		is_stopped(t_sim *sim);
 void	set_stopped(t_sim *sim);
 void	log_state(t_coder *coder, t_state state);
 
-/* coder.c */
 void	*coder_routine(void *arg);
 
-/* monitoring.c */
 void	*monitor_routine(void *arg);
 
 #endif

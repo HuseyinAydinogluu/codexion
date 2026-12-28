@@ -1,17 +1,17 @@
 NAME	= codexion
 CC		= cc
-CFLAGS	= -Wall -Wextra -Werror -pthread
+CFLAGS	= -Wall -Wextra -Werror -pthread -Iheader
 
-SRCS	= main.c \
-		  parser.c \
-		  time.c \
-		  heap_utils.c \
-		  heap.c \
-		  init.c \
-		  log.c \
-		  dongle.c \
-		  monitoring.c \
-		  coder.c
+SRCS	= src/main.c \
+		  src/parser.c \
+		  src/time.c \
+		  src/heap_utils.c \
+		  src/heap.c \
+		  src/init.c \
+		  src/log.c \
+		  src/dongle.c \
+		  src/monitoring.c \
+		  src/coder.c
 
 OBJS	= $(SRCS:.c=.o)
 
