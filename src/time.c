@@ -16,16 +16,27 @@ long	get_time_ms(void)
 {
 	struct timespec	ts;
 
-	clock_gettime(CLOCK_REALTIME, &ts);
+	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return (ts.tv_sec * 1000L + ts.tv_nsec / 1000000L);
 }
 
 void	ms_to_timespec(long target_ms, struct timespec *ts)
 {
-	if (target_ms < 0)
-		target_ms = 0;
-	(*ts).tv_sec = target_ms / 1000L;
-	(*ts).tv_nsec = (target_ms % 1000L) * 1000000L;
+	long	rem;
+
+	rem = target_ms - get_time_ms();
+	if (rem < 0)
+		rem = 0;
+	if (rem > 50)
+		rem = 50;
+	clock_gettime(CLOCK_REALTIME, ts);
+	ts->tv_sec += rem / 1000L;
+	ts->tv_nsec += (rem % 1000L) * 1000000L;
+	if (ts->tv_nsec >= 1000000000L)
+	{
+		ts->tv_sec += 1;
+		ts->tv_nsec -= 1000000000L;
+	}
 }
 
 void	precise_sleep(t_sim *sim, long duration_ms)

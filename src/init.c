@@ -20,7 +20,6 @@ static void	clean_dongles(t_sim *sim, int count)
 	while (i < count)
 	{
 		heap_destroy(&sim->dongles[i].queue);
-		pthread_cond_destroy(&sim->dongles[i].cond);
 		pthread_mutex_destroy(&sim->dongles[i].mutex);
 		i++;
 	}
@@ -43,15 +42,11 @@ static int	init_dongles(t_sim *sim)
 		d->id = i;
 		d->in_use = 0;
 		d->cooldown_until = 0;
-		d->next_seq = 0;
 		if (pthread_mutex_init(&d->mutex, NULL) != 0)
 			return (clean_dongles(sim, i), 0);
-		if (pthread_cond_init(&d->cond, NULL) != 0)
+		if (!heap_init(&d->queue, sim->num_coders, sim->sched))
 			return (pthread_mutex_destroy(&d->mutex),
 				clean_dongles(sim, i), 0);
-		if (!heap_init(&d->queue, sim->num_coders, sim->sched))
-			return (pthread_cond_destroy(&d->cond),
-				pthread_mutex_destroy(&d->mutex), clean_dongles(sim, i), 0);
 		i++;
 	}
 	return (1);
@@ -102,6 +97,8 @@ void	sim_destroy(t_sim *sim)
 		free(sim->coders);
 		sim->coders = NULL;
 	}
+	pthread_cond_destroy(&sim->sched_cond);
+	pthread_mutex_destroy(&sim->sched_mutex);
 	pthread_mutex_destroy(&sim->log_mutex);
 	pthread_mutex_destroy(&sim->stop_mutex);
 }
@@ -109,23 +106,20 @@ void	sim_destroy(t_sim *sim)
 int	sim_init(t_sim *sim)
 {
 	sim->stop = 0;
+	sim->ready = 0;
+	sim->next_seq = 0;
 	if (pthread_mutex_init(&sim->stop_mutex, NULL) != 0)
 		return (0);
 	if (pthread_mutex_init(&sim->log_mutex, NULL) != 0)
-	{
-		pthread_mutex_destroy(&sim->stop_mutex);
-		return (0);
-	}
-	if (init_dongles(sim) == 0)
-	{
-		pthread_mutex_destroy(&sim->log_mutex);
-		pthread_mutex_destroy(&sim->stop_mutex);
-		return (0);
-	}
-	if (init_coders(sim) == 0)
-	{
-		sim_destroy(sim);
-		return (0);
-	}
+		return (pthread_mutex_destroy(&sim->stop_mutex), 0);
+	if (pthread_mutex_init(&sim->sched_mutex, NULL) != 0)
+		return (pthread_mutex_destroy(&sim->log_mutex),
+			pthread_mutex_destroy(&sim->stop_mutex), 0);
+	if (pthread_cond_init(&sim->sched_cond, NULL) != 0)
+		return (pthread_mutex_destroy(&sim->sched_mutex),
+			pthread_mutex_destroy(&sim->log_mutex),
+			pthread_mutex_destroy(&sim->stop_mutex), 0);
+	if (!init_dongles(sim) || !init_coders(sim))
+		return (sim_destroy(sim), 0);
 	return (1);
 }

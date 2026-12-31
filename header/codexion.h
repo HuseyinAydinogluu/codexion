@@ -56,9 +56,7 @@ typedef struct s_dongle
 	int				id;
 	int				in_use;
 	long			cooldown_until;
-	unsigned long	next_seq;
 	pthread_mutex_t	mutex;
-	pthread_cond_t	cond;
 	t_heap			queue;
 }	t_dongle;
 
@@ -87,9 +85,13 @@ struct s_sim
 	long			dongle_cooldown;
 	t_sched			sched;
 	int				stop;
+	int				ready;
+	unsigned long	next_seq;
 	pthread_t		monitor;
 	pthread_mutex_t	stop_mutex;
 	pthread_mutex_t	log_mutex;
+	pthread_mutex_t	sched_mutex;
+	pthread_cond_t	sched_cond;
 	t_dongle		*dongles;
 	t_coder			*coders;
 	long			start_time;
@@ -103,8 +105,8 @@ long	get_time_ms(void);
 void	ms_to_timespec(long target_ms, struct timespec *ts);
 void	precise_sleep(t_sim *sim, long duration_ms);
 
-int		dongle_acquire(t_coder *coder, t_dongle *dongle);
-void	dongle_release(t_sim *sim, t_dongle *dongle);
+int		dongle_acquire_pair(t_coder *coder);
+void	dongle_release_pair(t_sim *sim, t_dongle *d1, t_dongle *d2);
 void	wake_all_dongles(t_sim *sim);
 
 int		req_is_higher(t_req a, t_req b, t_sched sched);

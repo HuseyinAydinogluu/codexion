@@ -20,7 +20,7 @@ all: $(NAME)
 $(NAME): $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
-%.o: %.c codexion.h
+src/%.o: src/%.c header/codexion.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:

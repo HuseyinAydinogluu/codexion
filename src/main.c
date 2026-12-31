@@ -24,10 +24,17 @@ static void	join_coders(t_sim *sim, int count)
 	}
 }
 
-static int	abort_start(t_sim *sim, int created)
+static int	abort_start(t_sim *sim, int created, int locked)
 {
 	set_stopped(sim);
-	wake_all_dongles(sim);
+	if (locked)
+	{
+		sim->ready = 1;
+		pthread_cond_broadcast(&sim->sched_cond);
+		pthread_mutex_unlock(&sim->sched_mutex);
+	}
+	else
+		wake_all_dongles(sim);
 	join_coders(sim, created);
 	return (0);
 }
@@ -36,23 +43,24 @@ static int	start_threads(t_sim *sim)
 {
 	int	i;
 
-	sim->start_time = get_time_ms();
-	i = 0;
-	while (i < sim->num_coders)
-	{
-		sim->coders[i].last_compile_start = sim->start_time;
-		i++;
-	}
+	pthread_mutex_lock(&sim->sched_mutex);
 	i = 0;
 	while (i < sim->num_coders)
 	{
 		if (pthread_create(&sim->coders[i].thread, NULL,
 				coder_routine, &sim->coders[i]) != 0)
-			return (abort_start(sim, i));
+			return (abort_start(sim, i, 1));
 		i++;
 	}
+	sim->start_time = get_time_ms();
+	i = -1;
+	while (++i < sim->num_coders)
+		sim->coders[i].last_compile_start = sim->start_time;
+	sim->ready = 1;
+	pthread_cond_broadcast(&sim->sched_cond);
+	pthread_mutex_unlock(&sim->sched_mutex);
 	if (pthread_create(&sim->monitor, NULL, monitor_routine, sim) != 0)
-		return (abort_start(sim, sim->num_coders));
+		return (abort_start(sim, sim->num_coders, 0));
 	return (1);
 }
 
